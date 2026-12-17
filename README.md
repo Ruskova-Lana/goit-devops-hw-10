@@ -145,7 +145,7 @@ parameters = {
 | `app_repo_url` | string | репозиторій `goit-devops-hw-04` | Репозиторій з кодом Django |
 | `app_repo_branch` | string | `"lesson-4"` | Гілка, яку збирає Jenkins |
 | `gitops_repo_url` | string | репозиторій `goit-devops-hw-10` | Репозиторій з `Jenkinsfile` і Helm-чартом |
-| `gitops_repo_branch` | string | `"main"` | Гілка GitOps-репозиторію |
+| `gitops_repo_branch` | string | `"lesson-db-module"` | Гілка GitOps-репозиторію |
 | `gitops_repo_private` | bool | `false` | `true`, якщо GitOps-репозиторій приватний |
 | `admin_allowed_cidrs` | list(string) | `["0.0.0.0/0"]` | CIDR-блоки з доступом до Jenkins і Argo CD |
 
@@ -184,7 +184,7 @@ kubectl run psql --rm -it --image=postgres:16-alpine --restart=Never -- \
         │
         ├─ 1. Checkout              клонує код застосунку
         ├─ 2. Build & push to ECR   Kaniko збирає образ  ──►  Amazon ECR  (тег <№ збірки>-<коміт>)
-        └─ 3. Update Helm chart     комітить новий тег   ──►  goit-devops-hw-10, main
+        └─ 3. Update Helm chart     комітить новий тег   ──►  goit-devops-hw-10, lesson-db-module
                                                               charts/django-app/values.yaml
                                                                      │  Argo CD перевіряє Git щохвилини
                                                                      ▼
@@ -196,7 +196,7 @@ kubectl run psql --rm -it --image=postgres:16-alpine --restart=Never -- \
 | Репозиторій | Що в ньому | Хто змінює |
 |---|---|---|
 | `goit-devops-hw-04`, гілка `lesson-4` | Код Django, `Dockerfile` | Розробник |
-| `goit-devops-hw-10`, гілка `main` (цей) | Terraform, `Jenkinsfile`, Helm-чарт | Розробник і Jenkins (лише тег образу) |
+| `goit-devops-hw-10`, гілка `lesson-db-module` (цей) | Terraform, `Jenkinsfile`, Helm-чарт | Розробник і Jenkins (лише тег образу) |
 
 Jenkins стежить тільки за репозиторієм застосунку, тому його власний коміт з тегом не запускає нову збірку.
 
@@ -234,10 +234,10 @@ Jenkins стежить тільки за репозиторієм застосу
 
 - Terraform `>= 1.5`, AWS CLI v2, kubectl;
 - `aws configure` з правами на S3, DynamoDB, EC2/VPC, ECR, EKS, RDS, Secrets Manager, IAM;
-- цей проєкт запушений у гілку `main` репозиторію `goit-devops-hw-10`. Jenkins бере звідти `Jenkinsfile`,
+- цей проєкт запушений у гілку `lesson-db-module` репозиторію `goit-devops-hw-10`. Jenkins бере звідти `Jenkinsfile`,
   а Argo CD бере чарт;
 - GitHub-токен: **Settings → Developer settings → Fine-grained tokens**, доступ до репозиторію
-  `goit-devops-hw-10`, дозвіл **Contents: Read and write**. Гілка `main` не повинна бути захищена від прямого push.
+  `goit-devops-hw-10`, дозвіл **Contents: Read and write**. Гілка `lesson-db-module` не повинна бути захищена від прямого push.
 
 Для інших репозиторіїв змініть `app_repo_url`, `app_repo_branch` і `gitops_repo_url` у `terraform.tfvars`.
 
@@ -299,7 +299,7 @@ aws ecr describe-images --region us-west-2 --repository-name lesson-10-django-ap
   --query 'imageDetails[].imageTags' --output text
 ```
 
-У гілці `main` цього репозиторію з'явиться коміт `ci: update django-app image tag to ...`.
+У гілці `lesson-db-module` цього репозиторію з'явиться коміт `ci: update django-app image tag to ...`.
 
 ## 3. Перевірка результату в Argo CD
 
@@ -354,8 +354,8 @@ Jenkins запустить збірку, оновить тег, а Argo CD ро�
 
 | Симптом | Що перевірити |
 |---|---|
-| Job не знаходить `Jenkinsfile` | Проєкт запушений у `main`, токен має доступ до репозиторію |
-| `403` на етапі `Update Helm chart` | Дозвіл токена **Contents: Read and write**, захист гілки `main` |
+| Job не знаходить `Jenkinsfile` | Проєкт запушений у `lesson-db-module`, токен має доступ до репозиторію |
+| `403` на етапі `Update Helm chart` | Дозвіл токена **Contents: Read and write**, захист гілки `lesson-db-module` |
 | Application у статусі `Unknown` | Для приватного репозиторію потрібно `gitops_repo_private = true` |
 | `ImagePullBackOff` після збірки | Чи є в ECR тег, вказаний у `charts/django-app/values.yaml` |
 

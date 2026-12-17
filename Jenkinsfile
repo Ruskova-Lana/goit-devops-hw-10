@@ -1,7 +1,7 @@
 // CI/CD для Django-застосунку:
 //   1. Kaniko збирає образ із Dockerfile репозиторію застосунку;
 //   2. пушить його в Amazon ECR;
-//   3. тег образу оновлюється в charts/django-app/values.yaml GitOps-репозиторію (main);
+//   3. тег образу оновлюється в charts/django-app/values.yaml GitOps-репозиторію;
 //   4. далі Argo CD сам підхоплює коміт і оновлює кластер.
 //
 // Змінні APP_REPO_*, GITOPS_REPO_*, ECR_REPOSITORY_URL задає Terraform

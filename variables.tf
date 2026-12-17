@@ -38,7 +38,7 @@ variable "gitops_repo_url" {
 variable "gitops_repo_branch" {
   description = "Гілка GitOps-репозиторію"
   type        = string
-  default     = "main"
+  default     = "lesson-db-module"
 }
 
 variable "gitops_repo_private" {
